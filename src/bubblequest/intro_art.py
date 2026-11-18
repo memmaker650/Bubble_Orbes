@@ -109,18 +109,37 @@ def draw_hole(surf, x, ground, k=1.0):
     pygame.draw.ellipse(surf, S.BLACK, (x - w * 0.38, ground - h * 0.3 + 2, w * 0.76, h * 0.6))
 
 
-def worm_points(x, ground, t, rise=1.0, height=92):
-    """Centros y radios de los segmentos del gusano, de la base (bajo tierra) a la cabeza.
-    ``rise`` (0..1): cuánto ha salido. El cuerpo se cimbrea con ``t``."""
-    n = 9
+WORM_TAIL = 62                       # largo de la cola tumbada en el suelo
+WORM_BEND = 20                       # radio de la curva entre la cola y el cuello
+
+
+def worm_points(x, ground, t, rise=1.0, height=80):
+    """Centros y radios de los segmentos del gusano, de la punta de la cola a la cabeza.
+
+    La cola va tumbada en el suelo, hacia la derecha de ``x``; en ``x`` el cuerpo se curva
+    hacia arriba y el cuello sube hasta la cabeza, a ``height`` px del suelo. ``rise``
+    (0..1): cuánto ha salido (de la tierra en la presentación): sube la cabeza y estira la
+    cola. El cuello se cimbrea con ``t`` y la cola se ondula un poco, como reptando."""
     pts = []
-    for i in range(n):
-        s = i / (n - 1)
-        y = ground + 18 - s * (height + 18) * rise
-        sway = math.sin(t * 3.2 - s * 2.4) * 9 * s
-        lean = -14 * s * s                         # la cabeza se inclina hacia el personaje
-        r = 13 + 2 * s
-        pts.append((x + sway + lean, y, r))
+    base_y = ground - 12                             # centro del cuerpo pegado al suelo
+    tail = WORM_TAIL * min(1.0, max(0.0, rise)) ** 2
+    n_tail = 6
+    for i in range(n_tail):                          # cola: de la punta hacia la curva
+        s = i / (n_tail - 1)
+        r = 8 + 4 * s
+        wave = math.sin(t * 4 - i * 1.1) * 1.5 * (1 - s)
+        pts.append((x + WORM_BEND + tail * (1 - s), ground - r - 1 + wave, r))
+    for a in (30, 60):                               # curva hacia arriba
+        rad = math.radians(a)
+        pts.append((x + WORM_BEND * math.cos(rad), base_y - WORM_BEND * math.sin(rad), 13))
+    neck_y = base_y - WORM_BEND
+    n_neck = 6
+    for i in range(n_neck):                          # cuello, hasta la cabeza
+        s = i / (n_neck - 1)
+        y = neck_y - s * (height - (ground - neck_y)) * rise
+        sway = math.sin(t * 3.2 - s * 2.4) * 8 * s
+        lean = -12 * s * s                         # la cabeza se inclina hacia el personaje
+        pts.append((x + sway + lean, y, 13 + 2 * s))
     return pts
 
 
@@ -173,14 +192,37 @@ def draw_worm(surf, x, ground, t, rise=1.0, blink=False, happy=False, sad=False)
     pygame.draw.line(surf, S.TREE_LEAF_DARK, leaf[0], leaf[1], 1)
 
 
-def draw_heart(surf, center, size, color=(240, 70, 100)):
-    """Corazón sencillo (dos círculos y un triángulo)."""
-    x, y = center
-    r = size * 0.3
-    pygame.draw.circle(surf, color, (x - r, y - r * 0.4), r)
-    pygame.draw.circle(surf, color, (x + r, y - r * 0.4), r)
-    pygame.draw.polygon(surf, color, [(x - 2 * r + 0.5, y - r * 0.1), (x + 2 * r - 0.5, y - r * 0.1),
-                                      (x, y + size * 0.55)])
+def draw_speech_bubble(surf, font, text, tip, side=1, pop=1.0):
+    """Bocadillo de diálogo cuyo pico apunta a ``tip`` (encima del que habla). El globo
+    queda por encima y desplazado hacia ``side`` (1 derecha, -1 izquierda). ``pop`` (0..1):
+    aparece creciendo un poco desde el pico."""
+    if pop <= 0:
+        return
+    img = font.render(text, True, S.BLACK)
+    w = img.get_width() + 24
+    h = img.get_height() + 14
+    scale = 0.6 + 0.4 * pop
+    w, h = round(w * scale), round(h * scale)
+    tx, ty = tip
+    box = pygame.Rect(0, 0, w, h)
+    box.bottom = ty - 10
+    box.centerx = tx + side * w * 0.25
+    box.clamp_ip(pygame.Rect(4, 0, S.LOGICAL_W - 8, S.LOGICAL_H))      # dentro de la pantalla
+    pick = [(tx, ty), (tx + side * 4 - 6 * side, box.bottom - 2),
+            (tx + side * 4 + 8 * side, box.bottom - 2)]
+    pygame.draw.polygon(surf, S.BLACK, [(tx, ty + 2), (pick[1][0] - side * 2, box.bottom),
+                                        (pick[2][0] + side * 2, box.bottom)])
+    pygame.draw.rect(surf, S.BLACK, box.inflate(4, 4), border_radius=12)
+    pygame.draw.rect(surf, S.WHITE, box, border_radius=10)
+    pygame.draw.polygon(surf, S.WHITE, pick)
+    if scale < 1:
+        img = pygame.transform.smoothscale_by(img, scale)
+    surf.blit(img, img.get_rect(center=box.center))
+
+
+def draw_worm_shadow(surf, x, ground):
+    """Sombra alargada del gusano: bajo el cuello y toda la cola."""
+    draw_shadow(surf, x + (WORM_BEND + WORM_TAIL) / 2, ground, WORM_BEND + WORM_TAIL + 40)
 
 
 def draw_shadow(surf, x, ground, w):

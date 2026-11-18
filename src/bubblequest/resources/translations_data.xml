@@ -34,6 +34,7 @@
     <text key="lost.title">Fin de la partida</text>
     <text key="lost.points">Puntos: {score}</text>
     <text key="common.continue">Toca para continuar</text>
+    <text key="intro.hello">¡Hola!</text>
     <text key="player.default">Jugador</text>
     <text key="menu.tutorial">Tutorial</text>
     <text key="hud.tutorial">Tutorial</text>
@@ -103,6 +104,7 @@
     <text key="lost.title">Game over</text>
     <text key="lost.points">Score: {score}</text>
     <text key="common.continue">Tap to continue</text>
+    <text key="intro.hello">Hello!</text>
     <text key="player.default">Player</text>
     <text key="menu.tutorial">Tutorial</text>
     <text key="hud.tutorial">Tutorial</text>
@@ -172,6 +174,7 @@
     <text key="lost.title">Partie terminée</text>
     <text key="lost.points">Points : {score}</text>
     <text key="common.continue">Touchez pour continuer</text>
+    <text key="intro.hello">Salut !</text>
     <text key="player.default">Joueur</text>
     <text key="menu.tutorial">Tutoriel</text>
     <text key="hud.tutorial">Tutoriel</text>

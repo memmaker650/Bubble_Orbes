@@ -21,7 +21,7 @@ MOON_R = 30
 TORCHES = (236, 360)                             # x de las antorchas (altura TORCH_Y)
 TORCH_Y = 250
 CAGE = pygame.Rect(256, 404, 116, FLOOR_Y - 404)  # cárcel del gusano
-WORM_X = 322
+WORM_X = 284                                     # cuello del gusano (cola a la derecha)
 PULPIT_X = 146                                  # centro del púlpito
 PULPIT_TOP = 470                                 # y de la tapa (donde van las gemas)
 SLOT_SIZE = 20
@@ -219,7 +219,7 @@ def draw_lock(surf, k):
     lock = pygame.Rect(0, 0, 18, 20)
     fall = max(0.0, (k - 0.3) / 0.7)
     top0, top1 = c.y + 80, FLOOR_Y - 20
-    lock.midtop = (c.x + 2 - 10 * fall, round(top0 + (top1 - top0) * fall * fall))
+    lock.midtop = (c.right - 4, round(top0 + (top1 - top0) * fall * fall))   # poste derecho
     shackle_up = 5 if k > 0 else 0                     # el arco salta al abrirse
     pygame.draw.circle(surf, S.GOLD_DARK, (lock.centerx + (3 if k > 0 else 0),
                                            lock.y + 1 - shackle_up), 7, 3)

@@ -473,7 +473,9 @@ class IntroScene(Scene):
     PLAYER_SIZE = (round(28 * _MENU_PLAYER_SCALE), round(32 * _MENU_PLAYER_SCALE))
     PLAYER_START_X = -40                 # centro del personaje al aparecer (fuera, a la izq.)
     PLAYER_END_X = 196                   # donde se para, delante del árbol
-    WORM_X = 300
+    WORM_X = 290                         # cuello del gusano (la cola va a la derecha)
+    PLAYER_HELLO_AT = 0.1                # s tras llegar en que el personaje dice "¡Hola!"
+    WORM_HELLO_AT = 0.8                  # ...y en que le contesta el gusano
 
     def __init__(self, app, next_scene):
         super().__init__(app)
@@ -481,6 +483,7 @@ class IntroScene(Scene):
         self.t = 0.0
         self.done = False
         self.small = pygame.font.Font(None, 24)
+        self.bubble_font = pygame.font.Font(None, 30)
         self.background = intro_art.intro_background()
         self._fade = opaque_surface((S.LOGICAL_W, S.LOGICAL_H))
         self._fade.fill(S.BLACK)
@@ -541,7 +544,7 @@ class IntroScene(Scene):
         a = self.arrived_t()
         intro_art.draw_hole(surf, self.WORM_X, ground, min(1.0, self.t / 0.25))
         if self.t > 0.1:
-            intro_art.draw_shadow(surf, self.WORM_X - 8, ground, 46)
+            intro_art.draw_worm_shadow(surf, self.WORM_X, ground)
             blink = (self.t % 2.6) > 2.45
             intro_art.draw_worm(surf, self.WORM_X, ground, self.t, self.worm_rise(),
                                 blink=blink, happy=a >= 0)
@@ -552,12 +555,14 @@ class IntroScene(Scene):
             intro_art.draw_shadow(surf, p.centerx, ground, 40 - (ground - p.bottom) // 3)
             draw_player_sprite(surf, p, 1)
 
-        # Corazón entre los dos amigos al saludarse
-        if a >= 0.2:
-            k = min(1.0, (a - 0.2) / 0.4)
-            size = 22 * k + 2 * math.sin(self.t * 6) * k
-            cx = (self.PLAYER_END_X + self.WORM_X) // 2 + 4
-            intro_art.draw_heart(surf, (cx, ground - 120 - 10 * k), size)
+        # Se saludan: primero el personaje y luego el gusano, cada uno con su bocadillo
+        player_top = ground - self.PLAYER_SIZE[1]
+        worm_top = ground - 104                       # encima de la cabeza del gusano
+        for start, tip, side in ((self.PLAYER_HELLO_AT, (self.PLAYER_END_X - 2, player_top - 8), -1),
+                                 (self.WORM_HELLO_AT, (self.WORM_X - 12, worm_top), 1)):
+            if a >= start:
+                intro_art.draw_speech_bubble(surf, self.bubble_font, t("intro.hello"), tip,
+                                             side, pop=min(1.0, (a - start) / 0.15))
 
         if self.t > 0.6 and int(self.t * 2) % 2 == 0:
             draw_text(surf, self.small, t("common.continue"), S.WHITE,
@@ -658,13 +663,13 @@ class EndingScene(Scene):
         return self.gem_launch(len(ending_art.GEM_ORDER) - 1) + S.ENDING_GEM_FLIGHT
 
     # Tras colocar las gemas (segundos desde la última): se abre el candado, sube la reja,
-    # el gusano sale y el personaje va a su encuentro; se saludan con un corazón y un salto.
+    # el gusano sale y el personaje va a su encuentro; se saludan con un salto de alegría.
     LOCK_AT, LOCK_DUR = 0.5, 0.5
     OPEN_AT, OPEN_DUR = 1.0, 1.0
     EXIT_AT, EXIT_DUR = 2.0, 1.2
     MEET_AT = 3.2
-    WORM_FREE_X = 262                    # el gusano se para en la puerta de la cárcel
-    PLAYER_MEET_X = 200                  # el personaje se acerca hasta aquí
+    WORM_FREE_X = 252                    # el gusano se para en la puerta de la cárcel
+    PLAYER_MEET_X = 190                  # el personaje se acerca hasta aquí
 
     def _phase(self, start, duration) -> float:
         """Progreso (0..1) de una fase que empieza ``start`` s después de colocar la última
@@ -749,7 +754,7 @@ class EndingScene(Scene):
         out = self.exit_progress() > 0         # ya salió: por delante de la cárcel
 
         def worm():
-            intro_art.draw_shadow(surf, wx - 8, ending_art.FLOOR_Y, 46)
+            intro_art.draw_worm_shadow(surf, wx, ending_art.FLOOR_Y)
             intro_art.draw_worm(surf, wx, ending_art.FLOOR_Y,
                                 self.t * (1.6 if crawling or self.meet_t() >= 0 else 0.6),
                                 blink=blink, happy=light > 0, sad=light <= 0)
@@ -781,14 +786,6 @@ class EndingScene(Scene):
                 ending_art.draw_slot_glow(surf, slots[i], 1 - since / 0.6)
                 sparkle = 0.5 + 0.5 * math.sin(self.t * 5 + i) if light > 0 else 0.0
                 draw_gem(surf, slots[i], ending_art.SLOT_SIZE, kind, sparkle=sparkle)
-
-        # Corazón entre los dos amigos al reencontrarse
-        m = self.meet_t()
-        if m >= 0:
-            k = min(1.0, m / 0.4)
-            size = 24 * k + 2 * math.sin(self.t * 6) * k
-            cx = (self.PLAYER_MEET_X + self.WORM_FREE_X) // 2
-            intro_art.draw_heart(surf, (cx, ending_art.FLOOR_Y - 128 - 10 * k), size)
 
         if self.done and int(self.t * 2) % 2 == 0:
             draw_text(surf, self.small, t("common.continue"), S.WHITE,
