@@ -40,3 +40,23 @@ def test_next_language_cycles():
 
 def test_unknown_key_shows_key():
     assert t("no.existe") == "no.existe"
+
+
+def test_format_points_uses_dot_as_thousands_separator():
+    from bubblequest.translations import format_points
+
+    assert format_points(0) == "0"
+    assert format_points(999) == "999"
+    assert format_points(1000) == "1.000"
+    assert format_points(12345) == "12.345"
+    assert format_points(1234567) == "1.234.567"
+
+
+def test_hud_score_text_has_thousands_separator():
+    from bubblequest import translations
+    from bubblequest.translations import format_points, t
+
+    for code in ("es", "en", "fr"):
+        translations.set_language(code)
+        assert "12.345" in t("hud.score", score=format_points(12345))
+    translations.set_language("es")

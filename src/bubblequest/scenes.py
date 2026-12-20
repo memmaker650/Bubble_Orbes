@@ -17,7 +17,7 @@ from . import savegame
 from .controls import Controls, is_confirm, tap_position
 from .display import opaque_surface
 from . import levels
-from .translations import t
+from .translations import format_points, t
 from .ui import (Button, FlagButton, draw_gem, draw_gem_slot, draw_hearts, draw_message_box, draw_text, fade, fit_font,
                  transparent_layer)
 from .world import World
@@ -438,7 +438,7 @@ class ScoresScene(Scene):
             y = 130 + i * 40
             draw_text(surf, self.font, f"{i + 1:>2}.  {row['player']}", S.WHITE, topleft=(_SCORES_X, y))
             # Puntos, letra de la dificultad (F/M/D) y nivel alcanzado
-            r = draw_text(surf, self.font, str(row["score"]), S.PLATFORM, topleft=(_SCORES_X + 165, y))
+            r = draw_text(surf, self.font, format_points(row["score"]), S.PLATFORM, topleft=(_SCORES_X + 165, y))
             difficulty = row.get("difficulty")
             if difficulty in S.DIFFICULTIES:
                 r = draw_text(surf, self.font, t(f"difficulty_short.{difficulty}"),
@@ -940,7 +940,7 @@ class GameScene(Scene):
 
         pygame.draw.rect(surf, (10, 12, 26), (0, 0, S.LOGICAL_W, S.HUD_H))
         hud_y = S.HUD_H // 2
-        draw_text(surf, self.hud, t("hud.score", score=w.score), S.WHITE,
+        draw_text(surf, self.hud, t("hud.score", score=format_points(w.score)), S.WHITE,
                   midleft=(S.BORDER, hud_y))
         level = t("hud.tutorial") if w.tutorial else t("hud.level", level=w.number)
         # Vidas: un corazón por cada vida de la dificultad; vacíos los ya gastados
@@ -1553,14 +1553,14 @@ class GameScene(Scene):
                     rows.append((self.font, t("win.heart"), S.HEART))
             rows += [
                 (self.font, t("win.time", time=f"{minutes:02d}:{seconds:02d}"), S.WHITE),
-                (self.font, t("win.points", points=w.level_points), S.WHITE),
-                (self.hud, t("win.total", score=w.score), S.PLATFORM),
+                (self.font, t("win.points", points=format_points(w.level_points)), S.WHITE),
+                (self.hud, t("win.total", score=format_points(w.score)), S.PLATFORM),
                 (self.hud, t("common.continue"), S.WHITE),
             ]
             draw_message_box(surf, rows, center, width=320, accent=S.STAR_BLUE)
         else:
             draw_message_box(surf, [
                 (self.big, t("lost.title"), S.BUBBLE),
-                (self.font, t("lost.points", score=w.score), S.WHITE),
+                (self.font, t("lost.points", score=format_points(w.score)), S.WHITE),
                 (self.hud, t("common.continue"), S.WHITE),
             ], center, width=320)

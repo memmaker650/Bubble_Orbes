@@ -1044,3 +1044,9 @@ def test_heart_carries_over_to_next_level_and_save(tmp_path):
     data = savegame.snapshot(w)                # al cerrar tras ganar: inicio del siguiente
     assert data["lives"] == 3
     assert savegame.restore(data).lives == 3
+
+
+def test_points_popup_has_thousands_separator():
+    w = World(1, seed=1)
+    w.popup(10, 10, 5000, S.GOLD)
+    assert w.popups[-1][3] == "+5.000"

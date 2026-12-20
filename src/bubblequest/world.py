@@ -11,6 +11,7 @@ from .entities import (ENEMY_TYPES, Bomb, Boss, Bubble, Coin, Gem, Ghost, LootCo
                        Player, Star)
 from . import levels
 from .levels import parse_level
+from .translations import format_points
 
 log = logging.getLogger(__name__)
 
@@ -516,7 +517,7 @@ class World:
 
     def popup(self, x, y, points, color):
         """Texto flotante con los puntos ganados (sube y se desvanece)."""
-        self.popups.append([x, y, 0.0, f"+{points}", color])
+        self.popups.append([x, y, 0.0, f"+{format_points(points)}", color])
 
     # --- enemigo naranja: se agacha para esquivar burbujas ---
     def _dodge_bubbles(self):

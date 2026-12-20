@@ -106,6 +106,12 @@ def next_language() -> Language:
     return _languages[codes[(codes.index(_current) + 1) % len(codes)]]
 
 
+def format_points(value) -> str:
+    """Número entero con punto como separador de miles (12345 -> "12.345"), en todos los
+    idiomas, para que los puntos se lean de un vistazo."""
+    return f"{int(value):,}".replace(",", ".")
+
+
 def t(key: str, **params) -> str:
     _ensure_loaded()
     text = _languages[_current].texts.get(key)
